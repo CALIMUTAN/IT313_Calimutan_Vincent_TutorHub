@@ -86,8 +86,6 @@ export default function BookSessionScreen({
 
         if (!validStudentId || !validTopic) return;
 
-        // START RECORDING
-
         const conflict = hasConflict(
             session,
             bookedSessions
@@ -115,8 +113,6 @@ export default function BookSessionScreen({
         }
 
         submitBooking();
-
-        // STOP RECORDING
     }
 
     function submitBooking() {

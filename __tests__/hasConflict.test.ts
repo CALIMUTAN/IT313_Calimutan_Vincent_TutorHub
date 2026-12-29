@@ -17,7 +17,7 @@ const session: TutorSession = {
     color: '#2563EB',
 };
 
-// START RECORDING
+
 
 describe('hasConflict', () => {
     test('detects overlapping sessions', () => {
@@ -61,4 +61,3 @@ describe('hasConflict', () => {
     });
 });
 
-// STOP RECORDING

@@ -1,7 +1,5 @@
 import { TutorSession, Category } from '../types/tutoring';
 
-// START RECORDING
-
 export function filterSessions(
   sessions: TutorSession[],
   query: string,
@@ -20,5 +18,3 @@ export function filterSessions(
     return matchesQuery && matchesCategory;
   });
 }
-
-// STOP RECORDING

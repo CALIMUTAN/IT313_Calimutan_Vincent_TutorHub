@@ -18,7 +18,7 @@ const session: TutorSession = {
     color: '#2563EB',
 };
 
-// START RECORDING
+
 
 describe('SessionCard', () => {
     test('displays session information', async () => {
@@ -47,4 +47,3 @@ describe('SessionCard', () => {
     });
 });
 
-// STOP RECORDING
