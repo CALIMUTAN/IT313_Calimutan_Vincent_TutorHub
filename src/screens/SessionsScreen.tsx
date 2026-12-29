@@ -1,19 +1,13 @@
 import { useState } from 'react';
-
-import {
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
-
+import { View, Text, TextInput,FlatList,ScrollView,StyleSheet,} from 'react-native';
 import SessionCard from '../components/SessionCard';
 import FilterChip from '../components/FilterChip';
 import { sessions } from '../data/sessions';
 import { filterSessions } from '../utils/filterSessions';
 import { Category } from '../types/tutoring';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/types';
 
 export default function SessionsScreen() {
   const [query, setQuery] = useState('');
@@ -35,6 +29,8 @@ export default function SessionsScreen() {
     query,
     category
   );
+  const navigation =
+  useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={styles.container}>
@@ -76,7 +72,11 @@ export default function SessionsScreen() {
     <SessionCard
       session={item}
       booked={false}
-      onPress={() => console.log(item.subject)}
+      onPress={() =>
+      navigation.navigate('SessionDetails', {
+        sessionId: item.id,
+    })
+}
     />
   )}
   ListEmptyComponent={

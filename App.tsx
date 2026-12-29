@@ -1,9 +1,5 @@
-import SessionsScreen from './src/screens/SessionsScreen';
-
-// START RECORDING (Optional)
+import RootNavigator from './src/navigation/RootNavigator';
 
 export default function App() {
-  return <SessionsScreen />;
+  return <RootNavigator />;
 }
-
-// STOP RECORDING
