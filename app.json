@@ -48,7 +48,8 @@
           "locationWhenInUsePermission": "TutorHub needs your location to verify your session check-in."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-font"
     ],
     "extra": {
       "eas": {
