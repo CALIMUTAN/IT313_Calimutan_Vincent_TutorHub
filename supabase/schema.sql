@@ -82,3 +82,30 @@ VALUES
 'Sat', '08:00', '10:00', 'ICT Building, Lab 3',
 8.4542, 124.6319, 7, '#DC2626',
 'ER diagrams, normalization, and SQL queries for your project.');
+
+// POLICIES
+
+CREATE POLICY "Users can read own bookings"
+ON bookings
+FOR SELECT
+TO authenticated
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can create own bookings"
+ON bookings
+FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own bookings"
+ON bookings
+FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own bookings"
+ON bookings
+FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id);
