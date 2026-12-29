@@ -27,24 +27,45 @@ export default function SessionCard({
         { opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <View>
-      <Text style={{ color: session.color }}>
-        {session.subject.charAt(0)}
-      </Text>
+      <View style={styles.row}>
 
-      <Text>{session.subject}</Text>
+        <View
+          style={[
+            styles.circle,
+            { backgroundColor: session.color },
+          ]}
+        >
+          <Text style={styles.initial}>
+            {session.subject.charAt(0)}
+          </Text>
+        </View>
 
-      <Text>{session.category}</Text>
+        <View style={styles.content}>
+          <Text style={styles.subject}>
+            {session.subject}
+          </Text>
 
-      <Text>
-        {session.day} · {session.start_time} - {session.end_time}
-      </Text>
-    </View>
-      {booked && <Text>Booked</Text>}
+          <Text style={styles.category}>
+            {session.category}
+          </Text>
 
-      <Text numberOfLines={2}>
-        {session.description}
-      </Text>
+          <Text style={styles.schedule}>
+            {session.day} · {session.start_time} - {session.end_time}
+          </Text>
+
+          {booked && (
+            <Text style={styles.booked}>Booked</Text>
+          )}
+
+          <Text
+            style={styles.description}
+            numberOfLines={2}
+          >
+            {session.description}
+          </Text>
+        </View>
+
+      </View>
     </Pressable>
   );
 }
@@ -54,6 +75,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: 12,
     borderRadius: 10,
+    marginBottom: 12,
 
     ...Platform.select({
       android: {
@@ -66,5 +88,55 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
       },
     }),
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  circle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  initial: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  content: {
+    flex: 1,
+  },
+  subject: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#172554',
+  },
+  category: {
+    fontSize: 13,
+    color: '#64748b',
+    marginTop: 3,
+  },
+  schedule: {
+    fontSize: 13,
+    color: '#475569',
+    marginTop: 4,
+  },
+  description: {
+    fontSize: 14,
+    color: '#475569',
+    marginTop: 8,
+  },
+  booked: {
+    color: '#15803d',
+    backgroundColor: '#dcfce7',
+    fontWeight: 'bold',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginTop: 5,
   },
 });
