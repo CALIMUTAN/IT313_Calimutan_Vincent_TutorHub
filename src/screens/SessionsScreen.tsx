@@ -20,6 +20,7 @@ import { useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
 import { Category } from '@/types/tutoring';
 import { RootStackParamList } from '@/navigation/types';
+import { useBookings } from '@/hooks/useBookings';
 
 export default function SessionsScreen() {
     const navigation =
@@ -38,6 +39,7 @@ export default function SessionsScreen() {
     const setQuery = useFilterStore((state) => state.setQuery);
     const setCategory = useFilterStore((state) => state.setCategory);
     const clear = useFilterStore((state) => state.clear);
+    const { data: bookings = [] } = useBookings();
 
     const categories: (Category | 'All')[] = [
         'All',
@@ -125,7 +127,9 @@ export default function SessionsScreen() {
                 renderItem={({ item }) => (
                     <SessionCard
                         session={item}
-                        booked={false}
+                        booked={bookings.some(
+                        (booking) => booking.session_id === item.id
+                    )}
                         onPress={() =>
                             navigation.navigate('SessionDetails', {
                                 sessionId: item.id,
