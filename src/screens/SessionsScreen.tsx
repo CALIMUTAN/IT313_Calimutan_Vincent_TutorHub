@@ -1,19 +1,32 @@
 import { useState } from 'react';
-import { View, Text, TextInput,FlatList,ScrollView,StyleSheet,} from 'react-native';
+
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
+
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 import SessionCard from '../components/SessionCard';
 import FilterChip from '../components/FilterChip';
+
 import { sessions } from '../data/sessions';
 import { filterSessions } from '../utils/filterSessions';
 import { Category } from '../types/tutoring';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 
 export default function SessionsScreen() {
-  const [query, setQuery] = useState('');
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [category, setCategory] =
-    useState<Category | 'All'>('All');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | 'All'>('All');
+  const [refreshing, setRefreshing] = useState(false);
 
   const categories: (Category | 'All')[] = [
     'All',
@@ -29,8 +42,14 @@ export default function SessionsScreen() {
     query,
     category
   );
-  const navigation =
-  useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  function handleRefresh() {
+    setRefreshing(true);
+
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }
 
   return (
     <View style={styles.container}>
@@ -39,13 +58,13 @@ export default function SessionsScreen() {
       </Text>
 
       <TextInput
+        style={styles.search}
         placeholder="Search subject or tutor"
         value={query}
         onChangeText={setQuery}
-        style={styles.search}
       />
 
-      <View>
+      <View style={styles.filters}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -61,28 +80,37 @@ export default function SessionsScreen() {
         </ScrollView>
       </View>
 
-      <Text>
-        {filteredSessions.length} sessions found
-      </Text>
+      <FlatList
+        data={filteredSessions}
+        keyExtractor={(item) => item.id.toString()}
 
-     <FlatList
-  data={filteredSessions}
-  keyExtractor={(item) => item.id.toString()}
-  renderItem={({ item }) => (
-    <SessionCard
-      session={item}
-      booked={false}
-      onPress={() =>
-      navigation.navigate('SessionDetails', {
-        sessionId: item.id,
-    })
-}
-    />
-  )}
-  ListEmptyComponent={
-    <Text>No sessions match your search.</Text>
-  }
-/>
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+
+        ListHeaderComponent={
+          <Text style={styles.count}>
+            {filteredSessions.length} sessions found
+          </Text>
+        }
+
+        renderItem={({ item }) => (
+          <SessionCard
+            session={item}
+            booked={false}
+            onPress={() =>
+              navigation.navigate('SessionDetails', {
+                sessionId: item.id,
+              })
+            }
+          />
+        )}
+
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            No sessions match your search.
+          </Text>
+        }
+      />
     </View>
   );
 }
@@ -91,7 +119,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    paddingTop: 50,
     backgroundColor: '#f1f5f9',
   },
   title: {
@@ -104,5 +131,18 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     marginBottom: 12,
+  },
+  filters: {
+    marginBottom: 12,
+  },
+  count: {
+    fontSize: 14,
+    color: '#475569',
+    marginBottom: 12,
+  },
+  empty: {
+    textAlign: 'center',
+    color: '#64748b',
+    marginTop: 20,
   },
 });
