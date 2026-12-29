@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 
 import {
@@ -15,8 +16,10 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import FormField from '@/components/FormField';
 import StatusView from '@/components/StatusView';
 import { RootStackParamList } from '@/navigation/types';
-import { useSession } from '@/hooks/useSessions';
+import { useSession, useSessions } from '@/hooks/useSessions';
 import { useBookSession } from '@/hooks/useBookSession';
+import { useBookings } from '@/hooks/useBookings';
+import { hasConflict } from '@/utils/hasConflict';
 
 type Props = NativeStackScreenProps<
     RootStackParamList,
@@ -42,8 +45,29 @@ export default function BookSessionScreen({
 
     const booking = useBookSession();
 
+    const {
+        data: bookings = [],
+        isPending: bookingsPending,
+        isError: bookingsError,
+        refetch: refetchBookings,
+    } = useBookings();
+
+    const {
+        data: sessions = [],
+        isPending: sessionsPending,
+        isError: sessionsError,
+        refetch: refetchSessions,
+    } = useSessions();
+
+    const bookedSessions = sessions.filter(
+        (item) =>
+            bookings.some(
+                (record) => record.session_id === item.id
+            )
+    );
+
     function handleBooking() {
-        if (booking.isPending) return;
+        if (booking.isPending || !session) return;
 
         const validStudentId = /^\d{10}$/.test(studentId);
         const validTopic = topic.trim().length >= 5;
@@ -61,6 +85,42 @@ export default function BookSessionScreen({
         );
 
         if (!validStudentId || !validTopic) return;
+
+        // START RECORDING
+
+        const conflict = hasConflict(
+            session,
+            bookedSessions
+        );
+
+        if (conflict) {
+            Alert.alert(
+                'Schedule Conflict',
+                `This session overlaps with ${conflict.subject} ` +
+                `on ${conflict.day}, ` +
+                `${conflict.start_time} - ${conflict.end_time}.`,
+                [
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: 'Book Anyway',
+                        onPress: submitBooking,
+                    },
+                ]
+            );
+
+            return;
+        }
+
+        submitBooking();
+
+        // STOP RECORDING
+    }
+
+    function submitBooking() {
+        if (booking.isPending) return;
 
         booking.mutate(
             {
@@ -94,16 +154,18 @@ export default function BookSessionScreen({
         );
     }
 
-    if (isPending) {
+    if (isPending || bookingsPending || sessionsPending) {
         return <StatusView loading />;
     }
 
-    if (isError) {
+    if (isError || bookingsError || sessionsError) {
         return (
             <StatusView
                 message="Unable to load session."
                 onRetry={() => {
                     refetch();
+                    refetchBookings();
+                    refetchSessions();
                 }}
             />
         );

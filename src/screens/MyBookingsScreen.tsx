@@ -26,6 +26,7 @@ import {
 
 import { distanceM } from '@/utils/distance';
 import { TutorSession } from '@/types/tutoring';
+import { hasConflict } from '@/utils/hasConflict';
 
 export default function MyBookingsScreen() {
     const {
@@ -45,6 +46,13 @@ export default function MyBookingsScreen() {
 
     const cancel = useCancelBooking();
     const checkIn = useCheckInBooking();
+
+    const bookedSessions = sessions.filter(
+        (session) =>
+            bookings.some(
+                (booking) => booking.session_id === session.id
+            )
+    );
 
     const [checking, setChecking] = useState(false);
     const [reminding, setReminding] = useState(false);
@@ -211,6 +219,11 @@ export default function MyBookingsScreen() {
                         (s) => s.id === item.session_id
                     );
 
+                    // NEW: Detect overlapping bookings
+                    const conflict = session
+                        ? hasConflict(session, bookedSessions)
+                        : null;
+
                     return (
                         <View style={styles.card}>
                             <Text style={styles.subject}>
@@ -244,6 +257,13 @@ export default function MyBookingsScreen() {
                                     ? 'Checked In'
                                     : 'Booked'}
                             </Text>
+
+                            {/* NEW: Display conflict label */}
+                            {conflict && (
+                                <Text style={styles.conflict}>
+                                    Conflict: {conflict.subject}
+                                </Text>
+                            )}
 
                             <Button
                                 title={
@@ -340,6 +360,16 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginVertical: 5,
     },
+
+    // NEW: Conflict label styling
+    conflict: {
+        color: '#dc2626',
+        fontWeight: 'bold',
+        backgroundColor: '#fee2e2',
+        padding: 8,
+        borderRadius: 6,
+    },
+
     empty: {
         textAlign: 'center',
         color: '#64748b',
