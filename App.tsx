@@ -5,15 +5,18 @@ import {
 
 import RootNavigator from '@/navigation/RootNavigator';
 import { AuthProvider } from '@/context/AuthContext';
+import ErrorBoundary from '@/components/ErrorBoundary';
 
 const queryClient = new QueryClient();
 
 export default function App() {
     return (
-        <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <RootNavigator />
-            </AuthProvider>
-        </QueryClientProvider>
+        <ErrorBoundary>
+            <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                    <RootNavigator />
+                </AuthProvider>
+            </QueryClientProvider>
+        </ErrorBoundary>
     );
 }

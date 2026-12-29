@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import {
     View,
     Text,
@@ -18,16 +19,37 @@ import StatusView from '@/components/StatusView';
 import { useSessions } from '@/hooks/useSessions';
 import { useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
-import { Category, Day } from '@/types/tutoring';
+import { Category, Day, TutorSession } from '@/types/tutoring';
 import { RootStackParamList } from '@/navigation/types';
 import { useBookings } from '@/hooks/useBookings';
 
+const categories: (Category | 'All')[] = [
+    'All',
+    'Programming',
+    'Math',
+    'Science',
+    'Languages',
+    'Business',
+];
+
+const weekdays: { day: Day; title: string }[] = [
+    { day: 'Mon', title: 'Monday' },
+    { day: 'Tue', title: 'Tuesday' },
+    { day: 'Wed', title: 'Wednesday' },
+    { day: 'Thu', title: 'Thursday' },
+    { day: 'Fri', title: 'Friday' },
+    { day: 'Sat', title: 'Saturday' },
+];
+
+const emptySessions: TutorSession[] = [];
+
 export default function SessionsScreen() {
+    
     const navigation =
         useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
     const {
-        data: sessions = [],
+        data: sessions = emptySessions,
         isPending,
         isError,
         isRefetching,
@@ -39,48 +61,69 @@ export default function SessionsScreen() {
     const setQuery = useFilterStore((state) => state.setQuery);
     const setCategory = useFilterStore((state) => state.setCategory);
     const clear = useFilterStore((state) => state.clear);
-    const { data: bookings = [] } = useBookings();
 
-    const categories: (Category | 'All')[] = [
-        'All',
-        'Programming',
-        'Math',
-        'Science',
-        'Languages',
-        'Business',
-    ];
+    const { data: bookings } = useBookings();
 
-    const filteredSessions = filterSessions(
-        sessions,
-        query,
-        category
+    const filteredSessions = useMemo(
+        () => filterSessions(sessions, query, category),
+        [sessions, query, category]
     );
 
-    // START RECORDING
+    const sections = useMemo(
+        () =>
+            weekdays
+                .map((weekday) => ({
+                    title: weekday.title,
+                    data: filteredSessions
+                        .filter(
+                            (session) => session.day === weekday.day
+                        )
+                        .sort((a, b) =>
+                            a.start_time.localeCompare(b.start_time)
+                        ),
+                }))
+                .filter((section) => section.data.length > 0),
+        [filteredSessions]
+    );
 
-    const weekdays: { day: Day; title: string }[] = [
-        { day: 'Mon', title: 'Monday' },
-        { day: 'Tue', title: 'Tuesday' },
-        { day: 'Wed', title: 'Wednesday' },
-        { day: 'Thu', title: 'Thursday' },
-        { day: 'Fri', title: 'Friday' },
-        { day: 'Sat', title: 'Saturday' },
-    ];
+    const handleRefresh = useCallback(() => {
+        refetch();
+    }, [refetch]);
 
-    const sections = weekdays
-        .map((weekday) => ({
-            title: weekday.title,
-            data: filteredSessions
-                .filter(
-                    (session) => session.day === weekday.day
+    const bookedIds = useMemo(
+        () =>
+            new Set(
+                (bookings ?? []).map(
+                    (booking) => booking.session_id
                 )
-                .sort((a, b) =>
-                    a.start_time.localeCompare(b.start_time)
-                ),
-        }))
-        .filter((section) => section.data.length > 0);
+            ),
+        [bookings]
+    );
 
-    // STOP RECORDING
+    const sessionPressHandlers = useMemo(() => {
+        const handlers = new Map<number, () => void>();
+
+        sessions.forEach((session) => {
+            handlers.set(session.id, () =>
+                navigation.navigate('SessionDetails', {
+                    sessionId: session.id,
+                })
+            );
+        });
+
+        return handlers;
+    }, [sessions, navigation]);
+
+    const renderSession = useCallback(
+        ({ item }: { item: TutorSession }) => (
+            <SessionCard
+                session={item}
+                booked={bookedIds.has(item.id)}
+                onPress={sessionPressHandlers.get(item.id)!}
+            />
+        ),
+        [bookedIds, sessionPressHandlers]
+    );
 
     if (isPending) {
         return <StatusView loading />;
@@ -90,9 +133,7 @@ export default function SessionsScreen() {
         return (
             <StatusView
                 message="Unable to load sessions."
-                onRetry={() => {
-                    refetch();
-                }}
+                onRetry={handleRefresh}
             />
         );
     }
@@ -140,9 +181,7 @@ export default function SessionsScreen() {
                 keyExtractor={(item) => item.id.toString()}
 
                 refreshing={isRefetching}
-                onRefresh={() => {
-                    refetch();
-                }}
+                onRefresh={handleRefresh}
 
                 stickySectionHeadersEnabled={false}
 
@@ -158,20 +197,7 @@ export default function SessionsScreen() {
                     </Text>
                 )}
 
-                renderItem={({ item }) => (
-                    <SessionCard
-                        session={item}
-                        booked={bookings.some(
-                            (booking) =>
-                                booking.session_id === item.id
-                        )}
-                        onPress={() =>
-                            navigation.navigate('SessionDetails', {
-                                sessionId: item.id,
-                            })
-                        }
-                    />
-                )}
+                renderItem={renderSession}
 
                 ListEmptyComponent={
                     <Text style={styles.empty}>

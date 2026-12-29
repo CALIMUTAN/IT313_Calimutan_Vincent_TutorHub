@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   View,
   Text,
@@ -14,7 +15,7 @@ type Props = {
   onPress: () => void;
 };
 
-export default function SessionCard({
+function SessionCard({
   session,
   booked,
   onPress,
@@ -140,3 +141,5 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 });
+
+export default memo(SessionCard);
