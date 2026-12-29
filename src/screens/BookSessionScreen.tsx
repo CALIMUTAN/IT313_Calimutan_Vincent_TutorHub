@@ -16,6 +16,7 @@ import FormField from '@/components/FormField';
 import StatusView from '@/components/StatusView';
 import { RootStackParamList } from '@/navigation/types';
 import { useSession } from '@/hooks/useSessions';
+import { useBookSession } from '@/hooks/useBookSession';
 
 type Props = NativeStackScreenProps<
     RootStackParamList,
@@ -39,7 +40,11 @@ export default function BookSessionScreen({
         refetch,
     } = useSession(route.params.sessionId);
 
+    const booking = useBookSession();
+
     function handleBooking() {
+        if (booking.isPending) return;
+
         const validStudentId = /^\d{10}$/.test(studentId);
         const validTopic = topic.trim().length >= 5;
 
@@ -55,19 +60,37 @@ export default function BookSessionScreen({
                 : 'Topic must contain at least 5 characters.'
         );
 
-        if (!validStudentId || !validTopic) {
-            return;
-        }
+        if (!validStudentId || !validTopic) return;
 
-        Alert.alert(
-            'Booking Confirmed',
-            'Your booking form is valid.',
-            [
-                {
-                    text: 'OK',
-                    onPress: () => navigation.goBack(),
+        booking.mutate(
+            {
+                sessionId: route.params.sessionId,
+                studentId,
+                topic: topic.trim(),
+            },
+            {
+                onSuccess: () => {
+                    Alert.alert(
+                        'Booking Confirmed',
+                        'Your session has been booked.',
+                        [
+                            {
+                                text: 'OK',
+                                onPress: () => navigation.goBack(),
+                            },
+                        ]
+                    );
                 },
-            ]
+
+                onError: (error) => {
+                    Alert.alert(
+                        'Booking Failed',
+                        'code' in error && error.code === '23505'
+                            ? 'You have already booked this session.'
+                            : error.message
+                    );
+                },
+            }
         );
     }
 
@@ -120,8 +143,13 @@ export default function BookSessionScreen({
                 />
 
                 <Button
-                    title="Confirm Booking"
+                    title={
+                        booking.isPending
+                            ? 'Booking...'
+                            : 'Confirm Booking'
+                    }
                     onPress={handleBooking}
+                    disabled={booking.isPending}
                 />
             </ScrollView>
         </KeyboardAvoidingView>

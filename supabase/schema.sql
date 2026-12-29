@@ -109,3 +109,30 @@ ON bookings
 FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id);
+
+// booking POLICIES
+
+CREATE POLICY "Users can read own bookings"
+ON bookings
+FOR SELECT
+TO authenticated
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own bookings"
+ON bookings
+FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own bookings"
+ON bookings
+FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own bookings"
+ON bookings
+FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id);
