@@ -6,26 +6,44 @@ import {
   TextInput,
   FlatList,
   ScrollView,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import SessionCard from '../components/SessionCard';
-import FilterChip from '../components/FilterChip';
+import SessionCard from '@/components/SessionCard';
+import FilterChip from '@/components/FilterChip';
 
-import { sessions } from '../data/sessions';
-import { filterSessions } from '../utils/filterSessions';
-import { Category } from '../types/tutoring';
-import { RootStackParamList } from '../navigation/types';
+import { useSessions } from '@/hooks/useSessions';
+import { useFilterStore } from '@/store/useFilterStore';
+import { filterSessions } from '@/utils/filterSessions';
+import { Category } from '@/types/tutoring';
+import { RootStackParamList } from '@/navigation/types';
 
 export default function SessionsScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<Category | 'All'>('All');
+  const sessions = useSessions();
+
+  // IMPORTANT RECORDING PART
+
+  const query = useFilterStore((state) => state.query);
+
+  const category = useFilterStore((state) => state.category);
+
+  const setQuery = useFilterStore((state) => state.setQuery);
+
+  const setCategory = useFilterStore(
+    (state) => state.setCategory
+  );
+
+  const clear = useFilterStore((state) => state.clear);
+
+  // STOP RECORDING
+
   const [refreshing, setRefreshing] = useState(false);
 
   const categories: (Category | 'All')[] = [
@@ -79,6 +97,15 @@ export default function SessionsScreen() {
           ))}
         </ScrollView>
       </View>
+
+      <Pressable
+        style={styles.clearButton}
+        onPress={clear}
+      >
+        <Text style={styles.clearText}>
+          Clear Filters
+        </Text>
+      </Pressable>
 
       <FlatList
         data={filteredSessions}
@@ -144,5 +171,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#64748b',
     marginTop: 20,
+  },
+  clearButton: {
+    alignSelf: 'flex-end',
+    marginBottom: 12,
+    padding: 8,
+  },
+  clearText: {
+    color: '#172554',
+    fontWeight: 'bold',
   },
 });
