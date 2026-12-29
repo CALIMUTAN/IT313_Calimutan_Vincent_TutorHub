@@ -25,7 +25,7 @@ export default function FormField({
         style={styles.input}
       />
 
-      {error && (
+      {!!error && (
         <Text style={styles.error}>{error}</Text>
       )}
     </View>
@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     backgroundColor: '#fff',
+    color: '#000',
   },
   error: {
     color: 'red',

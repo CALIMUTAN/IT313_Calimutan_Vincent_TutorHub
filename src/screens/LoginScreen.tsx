@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
 import {
-    View,
     Text,
     Button,
     StyleSheet,
+    KeyboardAvoidingView,
+    ScrollView,
+    Platform,
 } from 'react-native';
 
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -49,47 +51,61 @@ export default function LoginScreen({ navigation }: Props) {
     }
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>TutorHub</Text>
-            <Text style={styles.subtitle}>Student Login</Text>
+        <KeyboardAvoidingView
+            style={styles.keyboardContainer}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+            <ScrollView
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+            >
+                <Text style={styles.title}>TutorHub</Text>
+                <Text style={styles.subtitle}>Student Login</Text>
 
-            <FormField
-                label="Email"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-            />
+                <FormField
+                    label="Email"
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                />
 
-            <FormField
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-            />
+                <FormField
+                    label="Password"
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                />
 
-            {!!error && (
-                <Text style={styles.error}>{error}</Text>
-            )}
+                {!!error && (
+                    <Text style={styles.error}>{error}</Text>
+                )}
 
-            <Button
-                title={pending ? 'Signing in...' : 'Login'}
-                onPress={handleLogin}
-                disabled={pending}
-            />
+                <Button
+                    title={pending ? 'Signing in...' : 'Login'}
+                    onPress={handleLogin}
+                    disabled={pending}
+                />
 
-            <Button
-                title="Create an Account"
-                onPress={() => navigation.navigate('Register')}
-                disabled={pending}
-            />
-        </View>
+                <Button
+                    title="Create an Account"
+                    onPress={() => navigation.navigate('Register')}
+                    disabled={pending}
+                />
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    keyboardContainer: {
         flex: 1,
+        backgroundColor: '#fff',
+    },
+    container: {
+        flexGrow: 1,
         justifyContent: 'center',
         padding: 24,
         backgroundColor: '#fff',
