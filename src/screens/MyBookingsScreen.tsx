@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import {
     View,
     Text,
@@ -7,10 +9,23 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import { useBookings } from '@/hooks/useBookings';
+import {
+    useBookings,
+    useCheckInBooking,
+} from '@/hooks/useBookings';
+
 import { useSessions } from '@/hooks/useSessions';
 import { useCancelBooking } from '@/hooks/useBookSession';
 import StatusView from '@/components/StatusView';
+
+import {
+    getCurrentLocation,
+    toggleReminder,
+    cancelReminder,
+} from '@/services/device';
+
+import { distanceM } from '@/utils/distance';
+import { TutorSession } from '@/types/tutoring';
 
 export default function MyBookingsScreen() {
     const {
@@ -29,6 +44,88 @@ export default function MyBookingsScreen() {
     } = useSessions();
 
     const cancel = useCancelBooking();
+    const checkIn = useCheckInBooking();
+
+    const [checking, setChecking] = useState(false);
+    const [reminding, setReminding] = useState(false);
+
+    async function handleCheckIn(
+        id: number,
+        session: TutorSession
+    ) {
+        setChecking(true);
+
+        try {
+            const location = await getCurrentLocation();
+
+            const distance = distanceM(
+                location.latitude,
+                location.longitude,
+                session.lat,
+                session.lng
+            );
+
+            if (distance > 200) {
+                Alert.alert(
+                    'Check-in Refused',
+                    `You are ${Math.round(distance)} meters away. ` +
+                    'You must be within 200 meters.'
+                );
+
+                return;
+            }
+
+            await checkIn.mutateAsync(id);
+
+            Alert.alert(
+                'Check-in Successful',
+                'You have checked in to your tutoring session.'
+            );
+        } catch (error) {
+            Alert.alert(
+                'Check-in Failed',
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to check in.'
+            );
+        } finally {
+            setChecking(false);
+        }
+    }
+
+    async function handleReminder(
+        id: number,
+        session: TutorSession
+    ) {
+        setReminding(true);
+
+        try {
+            const scheduled = await toggleReminder(
+                id,
+                session.subject,
+                session.room
+            );
+
+            Alert.alert(
+                scheduled
+                    ? 'Reminder Scheduled'
+                    : 'Reminder Cancelled',
+
+                scheduled
+                    ? 'You will receive a reminder in 10 seconds.'
+                    : 'Your reminder has been cancelled.'
+            );
+        } catch (error) {
+            Alert.alert(
+                'Reminder Failed',
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to manage reminder.'
+            );
+        } finally {
+            setReminding(false);
+        }
+    }
 
     function handleCancel(id: number) {
         Alert.alert(
@@ -44,11 +141,19 @@ export default function MyBookingsScreen() {
                     style: 'destructive',
                     onPress: () => {
                         cancel.mutate(id, {
-                            onSuccess: () => {
-                                Alert.alert(
-                                    'Success',
-                                    'Booking cancelled.'
-                                );
+                            onSuccess: async () => {
+                                try {
+                                    await cancelReminder(id);
+                                    Alert.alert(
+                                        'Success',
+                                        'Booking cancelled.'
+                                    );
+                                } catch {
+                                    Alert.alert(
+                                        'Booking Cancelled',
+                                        'Unable to remove the local reminder.'
+                                    );
+                                }
                             },
                             onError: (error) => {
                                 Alert.alert(
@@ -141,10 +246,58 @@ export default function MyBookingsScreen() {
                             </Text>
 
                             <Button
+                                title={
+                                    item.checked_in
+                                        ? 'Already Checked In'
+                                        : checking
+                                            ? 'Checking Location...'
+                                            : 'Check In'
+                                }
+                                color="#16a34a"
+                                disabled={
+                                    item.checked_in ||
+                                    checking ||
+                                    cancel.isPending ||
+                                    !session
+                                }
+                                onPress={() => {
+                                    if (session) {
+                                        handleCheckIn(
+                                            item.id,
+                                            session
+                                        );
+                                    }
+                                }}
+                            />
+
+                            <Button
+                                title="Set / Cancel Reminder"
+                                disabled={
+                                    reminding ||
+                                    cancel.isPending ||
+                                    !session
+                                }
+                                onPress={() => {
+                                    if (session) {
+                                        handleReminder(
+                                            item.id,
+                                            session
+                                        );
+                                    }
+                                }}
+                            />
+
+                            <Button
                                 title="Cancel Booking"
                                 color="#dc2626"
-                                disabled={cancel.isPending}
-                                onPress={() => handleCancel(item.id)}
+                                disabled={
+                                    cancel.isPending ||
+                                    checking ||
+                                    reminding
+                                }
+                                onPress={() =>
+                                    handleCancel(item.id)
+                                }
                             />
                         </View>
                     );
