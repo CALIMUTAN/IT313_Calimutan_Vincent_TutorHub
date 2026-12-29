@@ -1,6 +1,5 @@
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -53,19 +52,6 @@ export async function toggleReminder(
         return false;
     }
 
-    if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync(
-            'reminders',
-            {
-                name: 'Tutoring Reminders',
-                importance: Notifications.AndroidImportance.HIGH,
-                sound: 'default',
-                vibrationPattern: [0, 250, 250, 250],
-                enableVibrate: true,
-            }
-        );
-    }
-
     const permission =
         await Notifications.requestPermissionsAsync();
 
@@ -86,7 +72,6 @@ export async function toggleReminder(
                 .TIME_INTERVAL,
             seconds: 10,
             repeats: false,
-            channelId: 'reminders',
         },
     });
 
