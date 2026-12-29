@@ -2,7 +2,7 @@ import {
     View,
     Text,
     TextInput,
-    FlatList,
+    SectionList,
     ScrollView,
     Pressable,
     StyleSheet,
@@ -18,7 +18,7 @@ import StatusView from '@/components/StatusView';
 import { useSessions } from '@/hooks/useSessions';
 import { useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
-import { Category } from '@/types/tutoring';
+import { Category, Day } from '@/types/tutoring';
 import { RootStackParamList } from '@/navigation/types';
 import { useBookings } from '@/hooks/useBookings';
 
@@ -55,6 +55,32 @@ export default function SessionsScreen() {
         query,
         category
     );
+
+    // START RECORDING
+
+    const weekdays: { day: Day; title: string }[] = [
+        { day: 'Mon', title: 'Monday' },
+        { day: 'Tue', title: 'Tuesday' },
+        { day: 'Wed', title: 'Wednesday' },
+        { day: 'Thu', title: 'Thursday' },
+        { day: 'Fri', title: 'Friday' },
+        { day: 'Sat', title: 'Saturday' },
+    ];
+
+    const sections = weekdays
+        .map((weekday) => ({
+            title: weekday.title,
+            data: filteredSessions
+                .filter(
+                    (session) => session.day === weekday.day
+                )
+                .sort((a, b) =>
+                    a.start_time.localeCompare(b.start_time)
+                ),
+        }))
+        .filter((section) => section.data.length > 0);
+
+    // STOP RECORDING
 
     if (isPending) {
         return <StatusView loading />;
@@ -109,8 +135,8 @@ export default function SessionsScreen() {
                 </Text>
             </Pressable>
 
-            <FlatList
-                data={filteredSessions}
+            <SectionList
+                sections={sections}
                 keyExtractor={(item) => item.id.toString()}
 
                 refreshing={isRefetching}
@@ -118,18 +144,27 @@ export default function SessionsScreen() {
                     refetch();
                 }}
 
+                stickySectionHeadersEnabled={false}
+
                 ListHeaderComponent={
                     <Text style={styles.count}>
                         {filteredSessions.length} sessions found
                     </Text>
                 }
 
+                renderSectionHeader={({ section }) => (
+                    <Text style={styles.sectionHeader}>
+                        {section.title}
+                    </Text>
+                )}
+
                 renderItem={({ item }) => (
                     <SessionCard
                         session={item}
                         booked={bookings.some(
-                        (booking) => booking.session_id === item.id
-                    )}
+                            (booking) =>
+                                booking.session_id === item.id
+                        )}
                         onPress={() =>
                             navigation.navigate('SessionDetails', {
                                 sessionId: item.id,
@@ -186,5 +221,15 @@ const styles = StyleSheet.create({
     clearText: {
         color: '#172554',
         fontWeight: 'bold',
+    },
+    sectionHeader: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#172554',
+        backgroundColor: '#e2e8f0',
+        padding: 10,
+        borderRadius: 6,
+        marginBottom: 10,
+        marginTop: 5,
     },
 });
