@@ -1,8 +1,14 @@
-import { View, Text, Button, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+} from 'react-native';
+
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { RootStackParamList } from '../navigation/types';
-import { sessions } from '../data/sessions';
+import { RootStackParamList } from '@/navigation/types';
+import { useSession } from '@/hooks/useSessions';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -15,9 +21,7 @@ export default function SessionDetailsScreen({
 }: Props) {
   const { sessionId } = route.params;
 
-  const session = sessions.find(
-    (item) => item.id === sessionId
-  );
+  const session = useSession(sessionId);
 
   if (!session) {
     return <Text>Session not found.</Text>;

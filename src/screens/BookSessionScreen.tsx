@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  View,
   Text,
   Button,
   Alert,
@@ -13,9 +12,9 @@ import {
 
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import FormField from '../components/FormField';
-import { RootStackParamList } from '../navigation/types';
-import { sessions } from '../data/sessions';
+import FormField from '@/components/FormField';
+import { RootStackParamList } from '@/navigation/types';
+import { useSession } from '@/hooks/useSessions';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -32,37 +31,40 @@ export default function BookSessionScreen({
   const [studentError, setStudentError] = useState('');
   const [topicError, setTopicError] = useState('');
 
-  const session = sessions.find(
-    (item) => item.id === route.params.sessionId
-  );
+  // STAGE 2 CHANGE
+  const session = useSession(route.params.sessionId);
 
- function handleBooking() {
-  const validStudentId = /^\d{10}$/.test(studentId);
-  const validTopic = topic.trim().length >= 5;
+  function handleBooking() {
+    const validStudentId = /^\d{10}$/.test(studentId);
+    const validTopic = topic.trim().length >= 5;
 
-  setStudentError(
-    validStudentId ? '' : 'Student ID must contain exactly 10 digits.'
-  );
+    setStudentError(
+      validStudentId
+        ? ''
+        : 'Student ID must contain exactly 10 digits.'
+    );
 
-  setTopicError(
-    validTopic ? '' : 'Topic must contain at least 5 characters.'
-  );
+    setTopicError(
+      validTopic
+        ? ''
+        : 'Topic must contain at least 5 characters.'
+    );
 
-  if (!validStudentId || !validTopic) {
-    return;
+    if (!validStudentId || !validTopic) {
+      return;
+    }
+
+    Alert.alert(
+      'Booking Confirmed',
+      'Your booking form is valid.',
+      [
+        {
+          text: 'OK',
+          onPress: () => navigation.goBack(),
+        },
+      ]
+    );
   }
-
-  Alert.alert(
-    'Booking Confirmed',
-    'Your booking form is valid.',
-    [
-      {
-        text: 'OK',
-        onPress: () => navigation.goBack(),
-      },
-    ]
-  );
-}
 
   if (!session) {
     return <Text>Session not found.</Text>;
@@ -96,7 +98,7 @@ export default function BookSessionScreen({
           placeholder="Enter your topic"
           multiline
         />
-
+    
         <Button
           title="Confirm Booking"
           onPress={handleBooking}

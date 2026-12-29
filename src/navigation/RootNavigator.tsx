@@ -1,12 +1,12 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import AppTabs from './AppTabs';
-import SessionDetailsScreen from '../screens/SessionDetailsScreen';
-import BookSessionScreen from '../screens/BookSessionScreen';
+import AppTabs from '@/navigation/AppTabs';
+import SessionDetailsScreen from '@/screens/SessionDetailsScreen';
+import BookSessionScreen from '@/screens/BookSessionScreen';
 
-import { RootStackParamList } from './types';
-import { sessions } from '../data/sessions';
+import { RootStackParamList } from '@/navigation/types';
+import { getSessionById } from '@/services/sessionsApi';
 
 const Stack =
   createNativeStackNavigator<RootStackParamList>();
@@ -33,9 +33,8 @@ export default function RootNavigator() {
           component={SessionDetailsScreen}
           options={({ route }) => ({
             title:
-              sessions.find(
-                (item) => item.id === route.params.sessionId
-              )?.subject ?? 'Session Details',
+              getSessionById(route.params.sessionId)?.subject
+              ?? 'Session Details',
           })}
         />
 
