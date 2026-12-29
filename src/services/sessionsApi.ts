@@ -1,12 +1,15 @@
-import { sessions } from '@/data/sessions';
+import { supabase } from '@/services/supabase';
 import { TutorSession } from '@/types/tutoring';
 
-export function getSessions(): TutorSession[] {
-    return sessions;
-}
+export async function getSessions(): Promise<TutorSession[]> {
+    const { data, error } = await supabase
+        .from('sessions')
+        .select('*')
+        .order('id');
 
-export function getSessionById(
-    id: number
-): TutorSession | undefined {
-    return sessions.find((item) => item.id === id);
+    if (error) {
+        throw error;
+    }
+
+    return data;
 }
